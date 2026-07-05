@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gatepass — Reserve your spot before you leave the house</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --asphalt: #12151c;
+    --asphalt-2: #191d27;
+    --surface: #1d2330;
+    --surface-hi: #262d3d;
+    --line: #2c3346;
+    --text: #f2f4f8;
+    --text-dim: #8b93a7;
+    --amber: #f2b134;
+    --amber-dim: #b8862a;
+    --go: #3ddc84;
+    --stop: #ff5c5c;
+    --pending: #6fa8ff;
+    --display: 'Oswald', sans-serif;
+    --body: 'Inter', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--asphalt);
+    color: var(--text);
+    font-family: var(--body);
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+
+  /* -------- Nav -------- */
+  header.nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(18,21,28,0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; padding: 18px 32px; max-width: 1160px; margin: 0 auto; }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 20px; letter-spacing: 0.03em; text-transform: uppercase; }
+  .brand .dot { width: 10px; height: 10px; background: var(--amber); border-radius: 2px; display: inline-block; }
+  nav.links { display: flex; gap: 28px; font-size: 14px; color: var(--text-dim); }
+  nav.links a:hover { color: var(--text); }
+  .nav-cta {
+    font-family: var(--body); font-weight: 600; font-size: 14px;
+    background: var(--amber); color: #1a1305; padding: 10px 18px; border-radius: 6px;
+    text-decoration: none; white-space: nowrap;
+  }
+  .nav-cta:hover { background: #ffc44f; }
+
+  /* -------- Hero -------- */
+  .hero { position: relative; padding: 96px 0 60px; overflow: hidden; }
+  .hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 56px; align-items: center; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--amber); display: flex; align-items: center; gap: 8px; margin-bottom: 18px;
+  }
+  .eyebrow::before { content: ''; width: 6px; height: 6px; background: var(--go); border-radius: 50%; box-shadow: 0 0 8px var(--go); }
+  h1.headline {
+    font-family: var(--display); font-weight: 600; text-transform: uppercase;
+    font-size: 56px; line-height: 1.05; letter-spacing: 0.01em; margin: 0 0 22px;
+  }
+  h1.headline .accent { color: var(--amber); }
+  .sub { font-size: 17px; color: var(--text-dim); max-width: 480px; margin-bottom: 34px; }
+  .cta-row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--amber); color: #1a1305; font-weight: 600; padding: 14px 26px;
+    border-radius: 6px; text-decoration: none; font-size: 15px; transition: transform .15s ease, background .15s ease;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: #ffc44f; transform: translateY(-1px); }
+  .btn-ghost {
+    border: 1px solid var(--line); color: var(--text); padding: 14px 26px; border-radius: 6px;
+    text-decoration: none; font-size: 15px; font-weight: 500; transition: border-color .15s ease;
+  }
+  .btn-ghost:hover { border-color: var(--amber-dim); }
+
+  /* Gate illustration */
+  .gate-scene {
+    position: relative; height: 340px; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+  }
+  .gate-scene .road {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 46%;
+    background: repeating-linear-gradient(90deg, #2a2f3d 0 34px, transparent 34px 62px);
+    background-color: #1a1f2a;
+    border-top: 2px dashed var(--line);
+  }
+  .gate-post { position: absolute; bottom: 46%; left: 50%; width: 14px; height: 130px; background: var(--surface-hi); border-radius: 3px 3px 0 0; }
+  .gate-arm {
+    position: absolute; bottom: calc(46% + 118px); left: calc(50% - 4px); width: 150px; height: 14px;
+    background: repeating-linear-gradient(90deg, var(--amber) 0 20px, var(--asphalt-2) 20px 40px);
+    border-radius: 4px; transform-origin: left center; transform: rotate(0deg);
+    animation: lift 3.2s ease-in-out infinite;
+    box-shadow: 0 2px 10px rgba(0,0,0,.4);
+  }
+  @keyframes lift {
+    0%, 18% { transform: rotate(0deg); }
+    38%, 70% { transform: rotate(-72deg); }
+    88%, 100% { transform: rotate(0deg); }
+  }
+  .gate-car {
+    position: absolute; bottom: calc(46% + 6px); width: 64px; height: 26px; left: -80px;
+    background: var(--pending); border-radius: 6px 10px 6px 6px;
+    animation: drive 3.2s ease-in-out infinite;
+  }
+  .gate-car::after {
+    content: ''; position: absolute; top: -10px; left: 10px; width: 34px; height: 12px;
+    background: var(--pending); border-radius: 6px 8px 0 0;
+  }
+  @keyframes drive {
+    0%, 15% { left: -80px; }
+    45%, 65% { left: calc(50% - 32px); }
+    85%, 100% { left: 340px; }
+  }
+  .gate-ticket {
+    position: absolute; top: 20px; right: 20px; background: var(--asphalt-2); border: 1px solid var(--line);
+    border-radius: 10px; padding: 12px 14px; width: 150px; font-family: var(--mono); font-size: 11px; color: var(--text-dim);
+  }
+  .gate-ticket .qr { width: 56px; height: 56px; margin: 0 auto 8px; background:
+    repeating-linear-gradient(0deg, #0d0f14 0 6px, transparent 6px 12px),
+    repeating-linear-gradient(90deg, #0d0f14 0 6px, transparent 6px 12px);
+    background-color: #f2f4f8; border-radius: 4px;
+  }
+  .gate-ticket .slot { color: var(--amber); font-weight: 600; }
+
+  /* -------- Sections shared -------- */
+  section { padding: 90px 0; }
+  .section-head { max-width: 620px; margin-bottom: 52px; }
+  .kicker { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); margin-bottom: 12px; }
+  h2 { font-family: var(--display); font-size: 34px; text-transform: uppercase; letter-spacing: .01em; margin: 0 0 14px; }
+  .section-head p { color: var(--text-dim); font-size: 16px; margin: 0; }
+
+  /* How it works */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .step-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 28px;
+    position: relative;
+  }
+  .step-card .tag { font-family: var(--mono); font-size: 12px; color: var(--text-dim); text-transform: uppercase; letter-spacing: .08em; }
+  .step-card h3 { font-family: var(--display); text-transform: uppercase; font-size: 20px; margin: 10px 0 10px; }
+  .step-card p { color: var(--text-dim); font-size: 14.5px; margin: 0; }
+  .step-icon { width: 40px; height: 40px; border-radius: 8px; background: var(--asphalt-2); border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+
+  /* Live map demo */
+  .map-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 30px; }
+  .map-panel-top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 22px; flex-wrap: wrap; gap: 10px; }
+  .map-panel-top h3 { font-family: var(--display); text-transform: uppercase; font-size: 18px; margin: 0; }
+  .legend { display: flex; gap: 18px; font-size: 12.5px; color: var(--text-dim); font-family: var(--mono); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+  .slot-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; }
+  .slot {
+    aspect-ratio: 1; border-radius: 5px; font-family: var(--mono); font-size: 10px; color: #0d0f14;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none;
+    transition: transform .12s ease;
+  }
+  .slot:hover { transform: scale(1.08); }
+  .slot.vacant { background: var(--go); }
+  .slot.reserved { background: var(--pending); color: #06122b; }
+  .slot.occupied { background: var(--stop); }
+  .map-hint { margin-top: 16px; font-size: 12.5px; color: var(--text-dim); font-family: var(--mono); }
+
+  /* Features */
+  .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .feature { border-top: 2px solid var(--amber); padding-top: 18px; }
+  .feature h4 { font-family: var(--display); font-size: 17px; text-transform: uppercase; margin: 0 0 8px; }
+  .feature p { color: var(--text-dim); font-size: 14.5px; margin: 0; }
+
+  /* Operator / dashboard mockup */
+  .ops { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 50px; align-items: center; }
+  .ops-copy .kicker { margin-bottom: 12px; }
+  .ops-list { list-style: none; padding: 0; margin: 26px 0 0; display: flex; flex-direction: column; gap: 14px; }
+  .ops-list li { display: flex; gap: 12px; font-size: 14.5px; color: var(--text-dim); }
+  .ops-list li::before { content: '—'; color: var(--amber); flex-shrink: 0; }
+  .dash-mock { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px; font-family: var(--mono); }
+  .dash-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .dash-row:last-child { border-bottom: none; }
+  .dash-row .lot { color: var(--text); }
+  .dash-row .stat { display: flex; gap: 14px; color: var(--text-dim); }
+  .dash-row .stat b.go { color: var(--go); }
+  .dash-row .stat b.res { color: var(--pending); }
+  .dash-row .stat b.occ { color: var(--stop); }
+  .dash-total { display: flex; justify-content: space-between; padding-top: 16px; margin-top: 6px; font-size: 13px; color: var(--text-dim); }
+  .dash-total b { color: var(--amber); }
+
+  /* Final CTA */
+  .cta-final { text-align: center; padding: 100px 0 110px; }
+  .cta-final h2 { font-size: 40px; margin-bottom: 16px; }
+  .cta-final p { color: var(--text-dim); max-width: 460px; margin: 0 auto 34px; }
+
+  footer { border-top: 1px solid var(--line); padding: 40px 0; }
+  .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--text-dim); }
+
+  @media (max-width: 900px) {
+    .wrap { padding: 0 22px; }
+    .nav-inner { padding: 16px 22px; }
+    .hero-grid, .ops { grid-template-columns: 1fr; gap: 36px; }
+    .steps, .feature-grid { grid-template-columns: 1fr; }
+    .hero { padding: 56px 0 40px; }
+    h1.headline { font-size: 38px; }
+    h2 { font-size: 26px; }
+    nav.links { display: none; }
+    .slot-grid { grid-template-columns: repeat(8, 1fr); }
+    .gate-scene { height: 300px; order: -1; }
+    section { padding: 60px 0; }
+    .cta-final { padding: 70px 0 80px; }
+    .cta-final h2 { font-size: 28px; }
+  }
+
+  @media (max-width: 560px) {
+    .wrap { padding: 0 18px; }
+    .nav-inner { padding: 14px 18px; }
+    .brand { font-size: 17px; }
+    .nav-cta { padding: 9px 14px; font-size: 13px; }
+    h1.headline { font-size: 30px; }
+    .eyebrow { font-size: 11px; }
+    .sub { font-size: 15.5px; }
+    .cta-row { flex-direction: column; }
+    .cta-row .btn-primary, .cta-row .btn-ghost { width: 100%; text-align: center; }
+    .gate-scene { height: 250px; }
+    .gate-ticket { width: 110px; padding: 9px 10px; font-size: 10px; top: 12px; right: 12px; }
+    .gate-ticket .qr { width: 42px; height: 42px; }
+    .gate-arm { width: 100px; }
+    h2 { font-size: 22px; }
+    .section-head p { font-size: 14.5px; }
+    .step-card { padding: 22px; }
+    .map-panel { padding: 20px; }
+    .map-panel-top { flex-direction: column; align-items: flex-start; }
+    .slot-grid { grid-template-columns: repeat(6, 1fr); gap: 6px; }
+    .dash-row { flex-direction: column; align-items: flex-start; gap: 6px; }
+    .footer-inner { flex-direction: column; align-items: flex-start; text-align: left; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gate-arm, .gate-car { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="brand"><span class="dot"></span>GATEPASS</div>
+    <nav class="links">
+      <a href="#how">How it works</a>
+      <a href="#map">Live map</a>
+      <a href="#features">Features</a>
+      <a href="#operators">For operators</a>
+    </nav>
+    <a class="nav-cta" href="dashboard.html">Open dashboard</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">QR-based reservation system · live</div>
+      <h1 class="headline">Reserve your spot<br><span class="accent">before</span> you leave<br>the house.</h1>
+      <p class="sub">Gatepass turns any parking lot into a bookable, scannable space. Pick a slot, get a QR code, drive up, and the barrier does the rest — no circling the block, no paper tickets.</p>
+      <div class="cta-row">
+        <a class="btn-primary" href="dashboard.html">Reserve a spot</a>
+        <a class="btn-ghost" href="#how">See how it works</a>
+      </div>
+    </div>
+    <div class="gate-scene" aria-hidden="true">
+      <div class="gate-ticket">
+        <div class="qr"></div>
+        <div>SLOT <span class="slot">SP-A-07</span></div>
+        <div class="slot">CONFIRMED</div>
+      </div>
+      <div class="road"></div>
+      <div class="gate-post"></div>
+      <div class="gate-arm"></div>
+      <div class="gate-car"></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">The flow</div>
+      <h2>Three steps, one barrier lift</h2>
+      <p>Built directly from the reservation, entry, and exit use cases: book a slot, carry a QR code, scan it at the gate.</p>
+    </div>
+    <div class="steps">
+      <div class="step-card">
+        <div class="step-icon">01</div>
+        <span class="tag">Reserve</span>
+        <h3>Pick a slot &amp; time</h3>
+        <p>Choose a parking space, set your arrival and departure window. The system checks real-time availability before it confirms anything.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-icon">02</div>
+        <span class="tag">Get your pass</span>
+        <h3>A QR code, instantly</h3>
+        <p>Your reservation locks a specific slot and generates a unique, encrypted QR code — sent to your account, ready for entry.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-icon">03</div>
+        <span class="tag">Scan &amp; go</span>
+        <h3>The gate opens itself</h3>
+        <p>Scan in at the entrance, scan out at the exit. Entry and exit times are logged automatically — no attendant needed for the routine case.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="map">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Live occupancy</div>
+      <h2>Every slot, tracked in real time</h2>
+      <p>This is a live demo grid — click any slot to see the states the system tracks under the hood: vacant, reserved, occupied.</p>
+    </div>
+    <div class="map-panel">
+      <div class="map-panel-top">
+        <h3>Main Campus Lot A — 40 slots</h3>
+        <div class="legend">
+          <span><i style="background:var(--go)"></i>Vacant</span>
+          <span><i style="background:var(--pending)"></i>Reserved</span>
+          <span><i style="background:var(--stop)"></i>Occupied</span>
+        </div>
+      </div>
+      <div class="slot-grid" id="slotGrid"></div>
+      <div class="map-hint">Click a slot to cycle its state — this grid is illustrative; the real dashboard reads live data from the reservations API.</div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">What's under the hood</div>
+      <h2>Every layer of the SRS, shipped</h2>
+    </div>
+    <div class="feature-grid">
+      <div class="feature">
+        <h4>Real-time availability</h4>
+        <p>Slot status updates the moment a reservation is made, canceled, or a vehicle checks in or out — no overbooking.</p>
+      </div>
+      <div class="feature">
+        <h4>Encrypted QR authentication</h4>
+        <p>Each reservation gets a unique code tying the user, slot, and reservation ID together, preventing tampering or duplication.</p>
+      </div>
+      <div class="feature">
+        <h4>Entry &amp; exit logging</h4>
+        <p>Every gate event — scan, grant, deny — is timestamped, giving operators an accurate record of space utilization.</p>
+      </div>
+      <div class="feature">
+        <h4>Cancel &amp; status checks</h4>
+        <p>Users can cancel a booking or check whether it's confirmed, pending, or canceled at any time before arrival.</p>
+      </div>
+      <div class="feature">
+        <h4>Attendant override</h4>
+        <p>When a QR code is lost or a dispute comes up, attendants can manually verify and resolve it from the admin panel.</p>
+      </div>
+      <div class="feature">
+        <h4>Built to extend</h4>
+        <p>Payment gateways, mobile push notifications, and multi-lot expansion slot into the same architecture without a rewrite.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="operators">
+  <div class="wrap ops">
+    <div class="ops-copy">
+      <div class="kicker">For parking attendants</div>
+      <h2>One panel to run the whole lot</h2>
+      <p>The admin view mirrors the "Manage Parking Lot" use case: monitor occupancy, validate disputed reservations, and step in the moment a QR code fails.</p>
+      <ul class="ops-list">
+        <li>See vacant, reserved, and occupied counts per lot at a glance</li>
+        <li>Manually check a driver in if their code won't scan</li>
+        <li>Review every active reservation without leaving the booth</li>
+      </ul>
+    </div>
+    <div class="dash-mock">
+      <div class="dash-row">
+        <span class="lot">Main Campus Lot A</span>
+        <span class="stat"><b class="go">19</b> vacant <b class="res">1</b> reserved <b class="occ">0</b> occupied</span>
+      </div>
+      <div class="dash-row">
+        <span class="lot">Main Campus Lot B</span>
+        <span class="stat"><b class="go">10</b> vacant <b class="res">2</b> reserved <b class="occ">0</b> occupied</span>
+      </div>
+      <div class="dash-total">Active reservations across all lots <b>3</b></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-final">
+  <div class="wrap">
+    <h2>Stop circling. Start reserving.</h2>
+    <p>Open the dashboard, pick a slot, and get your QR code in under a minute.</p>
+    <a class="btn-primary" href="dashboard.html">Open the dashboard</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap footer-inner">
+    <div class="brand"><span class="dot"></span>GATEPASS</div>
+    <div>QR Code-Based Reservation Vehicle Parking System — reference implementation</div>
+  </div>
+</footer>
+
+<script>
+  const states = ['vacant', 'reserved', 'occupied'];
+  const grid = document.getElementById('slotGrid');
+  const initial = [];
+  for (let i = 0; i < 40; i++) {
+    const r = Math.random();
+    initial.push(r < 0.6 ? 'vacant' : r < 0.85 ? 'reserved' : 'occupied');
+  }
+  initial.forEach((state, i) => {
+    const el = document.createElement('div');
+    el.className = 'slot ' + state;
+    el.textContent = 'A' + String(i + 1).padStart(2, '0');
+    el.addEventListener('click', () => {
+      const next = states[(states.indexOf([...el.classList].find(c => states.includes(c))) + 1) % states.length];
+      states.forEach(s => el.classList.remove(s));
+      el.classList.add(next);
+    });
+    grid.appendChild(el);
+  });
+</script>
+
+</body>
+</html>

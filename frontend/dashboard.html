@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gatepass — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --asphalt: #12151c; --asphalt-2: #191d27; --surface: #1d2330; --surface-hi: #262d3d;
+    --line: #2c3346; --text: #f2f4f8; --text-dim: #8b93a7;
+    --amber: #f2b134; --go: #3ddc84; --stop: #ff5c5c; --pending: #6fa8ff;
+    --display: 'Oswald', sans-serif; --body: 'Inter', sans-serif; --mono: 'IBM Plex Mono', monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--asphalt); color: var(--text); font-family: var(--body); min-height: 100vh; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+
+  header.nav { border-bottom: 1px solid var(--line); background: rgba(18,21,28,0.9); position: sticky; top: 0; z-index: 40; }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; padding: 16px 28px; max-width: 1080px; margin: 0 auto; }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 18px; letter-spacing: .03em; text-transform: uppercase; }
+  .brand .dot { width: 9px; height: 9px; background: var(--amber); border-radius: 2px; }
+  .nav-right { display: flex; align-items: center; gap: 16px; font-size: 13.5px; color: var(--text-dim); }
+  .pill { font-family: var(--mono); font-size: 12px; padding: 5px 10px; border-radius: 20px; border: 1px solid var(--line); }
+  .pill.role-attendant { color: var(--amber); border-color: var(--amber); }
+  .pill.role-user { color: var(--pending); border-color: var(--pending); }
+  #logoutBtn { background: none; border: 1px solid var(--line); color: var(--text-dim); font-family: var(--body); font-size: 13px;
+    padding: 7px 14px; border-radius: 6px; cursor: pointer; }
+  #logoutBtn:hover { border-color: var(--stop); color: var(--stop); }
+
+  main { padding: 44px 0 80px; }
+  h1.page-title { font-family: var(--display); text-transform: uppercase; font-size: 28px; margin: 0 0 6px; }
+  .page-sub { color: var(--text-dim); font-size: 14.5px; margin: 0 0 34px; }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 26px; margin-bottom: 24px; }
+  .card h2 { font-family: var(--display); text-transform: uppercase; font-size: 16px; margin: 0 0 18px; letter-spacing: .02em; }
+
+  /* Auth screen */
+  #authScreen { max-width: 420px; margin: 90px auto; }
+  .tab-row { display: flex; gap: 8px; margin-bottom: 22px; }
+  .tab-btn { flex: 1; background: var(--asphalt-2); border: 1px solid var(--line); color: var(--text-dim);
+    padding: 10px; border-radius: 6px; font-family: var(--body); font-size: 13.5px; cursor: pointer; font-weight: 600; }
+  .tab-btn.active { background: var(--amber); color: #1a1305; border-color: var(--amber); }
+  label { display: block; font-size: 12.5px; color: var(--text-dim); margin-bottom: 6px; font-family: var(--mono); text-transform: uppercase; letter-spacing: .04em; }
+  input, select {
+    width: 100%; background: var(--asphalt-2); border: 1px solid var(--line); color: var(--text);
+    padding: 11px 12px; border-radius: 6px; font-size: 14.5px; margin-bottom: 16px; font-family: var(--body);
+  }
+  input:focus, select:focus { outline: none; border-color: var(--amber); }
+  .btn { background: var(--amber); color: #1a1305; border: none; font-weight: 600; font-size: 14.5px;
+    padding: 12px 18px; border-radius: 6px; cursor: pointer; width: 100%; }
+  .btn:hover { background: #ffc44f; }
+  .btn.secondary { background: transparent; border: 1px solid var(--line); color: var(--text); }
+  .btn.secondary:hover { border-color: var(--amber); }
+  .btn.danger { background: transparent; border: 1px solid var(--stop); color: var(--stop); }
+  .btn.danger:hover { background: rgba(255,92,92,.1); }
+  .form-msg { font-size: 13px; margin-top: -4px; margin-bottom: 14px; font-family: var(--mono); }
+  .form-msg.error { color: var(--stop); }
+  .form-msg.ok { color: var(--go); }
+  .attendant-hint { font-size: 12px; color: var(--text-dim); margin-top: 14px; text-align: center; }
+
+  /* Reserve form */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .space-option { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 12px; }
+
+  /* Reservation card */
+  .res-item { border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin-bottom: 14px; display: flex; gap: 20px; align-items: center; }
+  .res-item .qr-thumb { width: 74px; height: 74px; border-radius: 6px; flex-shrink: 0; background: #fff; }
+  .res-item .res-body { flex: 1; }
+  .res-item .res-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .res-item .slot-name { font-family: var(--mono); font-weight: 600; color: var(--amber); font-size: 15px; }
+  .status-badge { font-family: var(--mono); font-size: 11px; text-transform: uppercase; padding: 3px 9px; border-radius: 20px; letter-spacing: .04em; }
+  .status-badge.confirmed { background: rgba(61,220,132,.15); color: var(--go); }
+  .status-badge.canceled { background: rgba(255,92,92,.15); color: var(--stop); }
+  .status-badge.completed { background: rgba(111,168,255,.15); color: var(--pending); }
+  .res-meta { color: var(--text-dim); font-size: 13px; margin-top: 6px; font-family: var(--mono); }
+  .res-actions { flex-shrink: 0; }
+  .empty-state { color: var(--text-dim); font-size: 14px; text-align: center; padding: 30px 0; font-family: var(--mono); }
+
+  /* Attendant scan */
+  .scan-row { display: flex; gap: 10px; }
+  .scan-row input { flex: 1; }
+  .scan-row button { width: auto; padding: 11px 20px; }
+  #scanResult { margin-top: 16px; font-family: var(--mono); font-size: 13.5px; padding: 14px; border-radius: 8px; display: none; }
+  #scanResult.ok { display: block; background: rgba(61,220,132,.1); color: var(--go); border: 1px solid rgba(61,220,132,.3); }
+  #scanResult.error { display: block; background: rgba(255,92,92,.1); color: var(--stop); border: 1px solid rgba(255,92,92,.3); }
+
+  .overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  .overview-tile { border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .overview-tile .lot-name { font-family: var(--display); text-transform: uppercase; font-size: 14px; margin-bottom: 10px; }
+  .overview-tile .tile-stats { display: flex; gap: 14px; font-family: var(--mono); font-size: 12.5px; }
+  .overview-tile .tile-stats b.go { color: var(--go); } .overview-tile .tile-stats b.res { color: var(--pending); } .overview-tile .tile-stats b.occ { color: var(--stop); }
+
+  #app { display: none; }
+  .hidden { display: none !important; }
+
+  @media (max-width: 720px) {
+    .wrap { padding: 0 18px; }
+    .nav-inner { padding: 14px 18px; flex-wrap: wrap; gap: 10px; }
+    .brand { font-size: 16px; }
+    .nav-right { gap: 10px; font-size: 12.5px; }
+    #userName { display: none; }
+    main { padding: 30px 0 60px; }
+    h1.page-title { font-size: 22px; }
+    .card { padding: 20px; }
+    .grid-2 { grid-template-columns: 1fr; gap: 0; }
+    .res-item { flex-wrap: wrap; }
+    .res-item .qr-thumb { width: 60px; height: 60px; }
+    .res-item .res-actions { width: 100%; }
+    .res-item .res-actions .btn { width: 100%; }
+    .scan-row { flex-direction: column; }
+    .scan-row button { width: 100%; }
+    #authScreen { margin: 40px auto; padding: 0 18px; }
+    .overview-tile .tile-stats { flex-direction: column; gap: 4px; }
+  }
+
+  @media (max-width: 400px) {
+    .brand { font-size: 14px; }
+    .pill { font-size: 11px; padding: 4px 8px; }
+    #logoutBtn { font-size: 12px; padding: 6px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ AUTH SCREEN ============ -->
+<div id="authScreen" class="wrap">
+  <div style="text-align:center;margin-bottom:26px;">
+    <div class="brand" style="justify-content:center;font-size:22px;"><span class="dot"></span>GATEPASS</div>
+  </div>
+  <div class="card">
+    <div class="tab-row">
+      <button class="tab-btn active" id="loginTab">Log in</button>
+      <button class="tab-btn" id="registerTab">Create account</button>
+    </div>
+
+    <form id="loginForm">
+      <label>Email</label>
+      <input type="email" id="loginEmail" required placeholder="you@example.com" />
+      <label>Password</label>
+      <input type="password" id="loginPassword" required placeholder="••••••••" />
+      <div id="loginMsg" class="form-msg"></div>
+      <button class="btn" type="submit">Log in</button>
+    </form>
+
+    <form id="registerForm" class="hidden">
+      <label>Full name</label>
+      <input type="text" id="regName" required placeholder="Jane Doe" />
+      <label>Email</label>
+      <input type="email" id="regEmail" required placeholder="you@example.com" />
+      <label>Phone (optional)</label>
+      <input type="text" id="regPhone" placeholder="03001234567" />
+      <label>Password</label>
+      <input type="password" id="regPassword" required placeholder="At least 6 characters" />
+      <div id="regMsg" class="form-msg"></div>
+      <button class="btn" type="submit">Create account</button>
+    </form>
+
+    <div class="attendant-hint">Attendant accounts are promoted by an existing admin — register as a normal user first.</div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app">
+  <header class="nav">
+    <div class="nav-inner">
+      <a href="index.html" class="brand"><span class="dot"></span>GATEPASS</a>
+      <div class="nav-right">
+        <span id="userName"></span>
+        <span class="pill" id="rolePill"></span>
+        <button id="logoutBtn">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ---- USER VIEW ---- -->
+    <div id="userView">
+      <h1 class="page-title">Reserve a parking slot</h1>
+      <p class="page-sub">Pick a lot and a time window — a slot is assigned automatically and a QR code is generated the moment it's confirmed.</p>
+
+      <div class="card">
+        <h2>New reservation</h2>
+        <form id="reserveForm">
+          <label>Parking lot</label>
+          <select id="spaceSelect" required></select>
+          <div class="grid-2">
+            <div>
+              <label>Start time</label>
+              <input type="datetime-local" id="startTime" required />
+            </div>
+            <div>
+              <label>End time</label>
+              <input type="datetime-local" id="endTime" required />
+            </div>
+          </div>
+          <div id="reserveMsg" class="form-msg"></div>
+          <button class="btn" type="submit">Reserve &amp; generate QR code</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Your reservations</h2>
+        <div id="reservationList"><div class="empty-state">Loading…</div></div>
+      </div>
+    </div>
+
+    <!-- ---- ATTENDANT VIEW ---- -->
+    <div id="attendantView" class="hidden">
+      <h1 class="page-title">Lot overview</h1>
+      <p class="page-sub">Live occupancy across every parking space, plus manual check-in / check-out for scanned QR codes.</p>
+
+      <div class="card">
+        <h2>Occupancy</h2>
+        <div class="overview-grid" id="overviewGrid"></div>
+      </div>
+
+      <div class="card">
+        <h2>Scan a QR code</h2>
+        <p class="page-sub" style="margin-bottom:16px;">Paste the QR payload (or reservation ID) to check a vehicle in or out.</p>
+        <div class="scan-row">
+          <input type="text" id="scanInput" placeholder="Paste QR payload here" />
+          <button class="btn secondary" id="checkinBtn" type="button">Check in</button>
+          <button class="btn secondary" id="checkoutBtn" type="button">Check out</button>
+        </div>
+        <div id="scanResult"></div>
+      </div>
+
+      <div class="card">
+        <h2>All reservations</h2>
+        <div id="allReservations"><div class="empty-state">Loading…</div></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const API = '/api';
+let token = localStorage.getItem('gatepass_token');
+let currentUser = JSON.parse(localStorage.getItem('gatepass_user') || 'null');
+
+function authHeaders() {
+  return token ? { Authorization: 'Bearer ' + token } : {};
+}
+
+async function api(path, opts = {}) {
+  const res = await fetch(API + path, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json', ...authHeaders(), ...(opts.headers || {}) },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+// ---------- Auth screen wiring ----------
+const loginTab = document.getElementById('loginTab');
+const registerTab = document.getElementById('registerTab');
+const loginForm = document.getElementById('loginForm');
+const registerForm = document.getElementById('registerForm');
+
+loginTab.onclick = () => { loginTab.classList.add('active'); registerTab.classList.remove('active'); loginForm.classList.remove('hidden'); registerForm.classList.add('hidden'); };
+registerTab.onclick = () => { registerTab.classList.add('active'); loginTab.classList.remove('active'); registerForm.classList.remove('hidden'); loginForm.classList.add('hidden'); };
+
+loginForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const msg = document.getElementById('loginMsg');
+  msg.textContent = ''; msg.className = 'form-msg';
+  try {
+    const data = await api('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: document.getElementById('loginEmail').value,
+        password: document.getElementById('loginPassword').value,
+      }),
+    });
+    onAuthSuccess(data);
+  } catch (err) {
+    msg.textContent = err.message; msg.classList.add('error');
+  }
+});
+
+registerForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const msg = document.getElementById('regMsg');
+  msg.textContent = ''; msg.className = 'form-msg';
+  try {
+    const data = await api('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: document.getElementById('regName').value,
+        email: document.getElementById('regEmail').value,
+        phone: document.getElementById('regPhone').value,
+        password: document.getElementById('regPassword').value,
+      }),
+    });
+    onAuthSuccess(data);
+  } catch (err) {
+    msg.textContent = err.message; msg.classList.add('error');
+  }
+});
+
+function onAuthSuccess(data) {
+  token = data.token;
+  currentUser = data.user;
+  localStorage.setItem('gatepass_token', token);
+  localStorage.setItem('gatepass_user', JSON.stringify(currentUser));
+  boot();
+}
+
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  localStorage.removeItem('gatepass_token');
+  localStorage.removeItem('gatepass_user');
+  token = null; currentUser = null;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('authScreen').style.display = 'block';
+});
+
+// ---------- App boot ----------
+async function boot() {
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('userName').textContent = currentUser.name;
+  const rolePill = document.getElementById('rolePill');
+  rolePill.textContent = currentUser.role;
+  rolePill.className = 'pill role-' + currentUser.role;
+
+  if (currentUser.role === 'attendant') {
+    document.getElementById('userView').classList.add('hidden');
+    document.getElementById('attendantView').classList.remove('hidden');
+    await loadOverview();
+    await loadAllReservations();
+  } else {
+    document.getElementById('userView').classList.remove('hidden');
+    document.getElementById('attendantView').classList.add('hidden');
+    await loadSpaces();
+    await loadMyReservations();
+  }
+}
+
+// ---------- User: spaces + reservation form ----------
+async function loadSpaces() {
+  const spaces = await api('/parking/spaces');
+  const select = document.getElementById('spaceSelect');
+  select.innerHTML = spaces.map(s =>
+    `<option value="${s.spaceID}">${s.location} — ${s.vacantSlots}/${s.totalSlots} vacant</option>`
+  ).join('');
+}
+
+document.getElementById('reserveForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const msg = document.getElementById('reserveMsg');
+  msg.textContent = ''; msg.className = 'form-msg';
+  try {
+    await api('/reservations', {
+      method: 'POST',
+      body: JSON.stringify({
+        spaceID: document.getElementById('spaceSelect').value,
+        startTime: document.getElementById('startTime').value,
+        endTime: document.getElementById('endTime').value,
+      }),
+    });
+    msg.textContent = 'Reserved — your QR code is ready below.'; msg.classList.add('ok');
+    await loadSpaces();
+    await loadMyReservations();
+  } catch (err) {
+    msg.textContent = err.message; msg.classList.add('error');
+  }
+});
+
+async function loadMyReservations() {
+  const list = document.getElementById('reservationList');
+  const reservations = await api('/reservations/mine');
+  if (reservations.length === 0) {
+    list.innerHTML = '<div class="empty-state">No reservations yet — book your first slot above.</div>';
+    return;
+  }
+  list.innerHTML = reservations.map(r => `
+    <div class="res-item">
+      <img class="qr-thumb" src="${r.qrCode}" alt="QR code for ${r.slotID}" />
+      <div class="res-body">
+        <div class="res-top">
+          <span class="slot-name">${r.slotID}</span>
+          <span class="status-badge ${r.status}">${r.status}</span>
+        </div>
+        <div class="res-meta">${formatRange(r.startTime, r.endTime)}</div>
+        <div class="res-meta">Reservation ${r.reservationID.slice(0, 8)}…</div>
+      </div>
+      <div class="res-actions">
+        ${r.status === 'confirmed' ? `<button class="btn danger" data-cancel="${r.reservationID}">Cancel</button>` : ''}
+      </div>
+    </div>
+  `).join('');
+
+  list.querySelectorAll('[data-cancel]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      try {
+        await api(`/reservations/${btn.dataset.cancel}/cancel`, { method: 'PATCH' });
+        await loadSpaces();
+        await loadMyReservations();
+      } catch (err) { alert(err.message); }
+    });
+  });
+}
+
+function formatRange(start, end) {
+  const s = new Date(start), e = new Date(end);
+  const opts = { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+  return s.toLocaleString('en-GB', opts) + ' → ' + e.toLocaleString('en-GB', opts);
+}
+
+// ---------- Attendant: overview + scan ----------
+async function loadOverview() {
+  const data = await api('/admin/overview');
+  const grid = document.getElementById('overviewGrid');
+  grid.innerHTML = data.spaces.map(s => `
+    <div class="overview-tile">
+      <div class="lot-name">${s.location}</div>
+      <div class="tile-stats">
+        <span><b class="go">${s.vacant}</b> vacant</span>
+        <span><b class="res">${s.reserved}</b> reserved</span>
+        <span><b class="occ">${s.occupied}</b> occupied</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function loadAllReservations() {
+  const reservations = await api('/admin/reservations');
+  const list = document.getElementById('allReservations');
+  if (reservations.length === 0) {
+    list.innerHTML = '<div class="empty-state">No reservations yet.</div>';
+    return;
+  }
+  list.innerHTML = reservations.slice(0, 20).map(r => `
+    <div class="res-item">
+      <img class="qr-thumb" src="${r.qrCode}" alt="QR code for ${r.slotID}" />
+      <div class="res-body">
+        <div class="res-top">
+          <span class="slot-name">${r.slotID}</span>
+          <span class="status-badge ${r.status}">${r.status}</span>
+        </div>
+        <div class="res-meta">${formatRange(r.startTime, r.endTime)}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+document.getElementById('checkinBtn').addEventListener('click', () => scanAction('/reservations/checkin'));
+document.getElementById('checkoutBtn').addEventListener('click', () => scanAction('/reservations/checkout'));
+
+async function scanAction(path) {
+  const input = document.getElementById('scanInput');
+  const result = document.getElementById('scanResult');
+  result.className = ''; result.textContent = '';
+  try {
+    const data = await api(path, { method: 'POST', body: JSON.stringify({ qrPayload: input.value }) });
+    result.textContent = data.message + ' — ' + data.reservation.slotID;
+    result.className = 'ok';
+    await loadOverview();
+    await loadAllReservations();
+  } catch (err) {
+    result.textContent = err.message;
+    result.className = 'error';
+  }
+}
+
+// ---------- Init ----------
+if (token && currentUser) {
+  boot();
+}
+</script>
+</body>
+</html>
